@@ -1,0 +1,16 @@
+{
+  "appId": "com.chrisburbank.emberready",
+  "appName": "Ember Ready",
+  "webDir": "www",
+  "backgroundColor": "#FBF7F2",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#FBF7F2",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

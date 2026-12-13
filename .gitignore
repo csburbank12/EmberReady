@@ -1,0 +1,4 @@
+node_modules/
+.DS_Store
+build/
+ios/App/CapApp-SPM/symlinks/

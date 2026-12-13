@@ -1,0 +1,67 @@
+# Codemagic builds Ember Ready on a cloud Mac. Start each build by hand from the Codemagic dashboard.
+#
+# Start with "Ember Ready iPhone check": it compiles the app without signing, so it needs no
+# Apple setup and makes nothing to upload.
+#
+# Before the first signed build (ember-ready-ios):
+#   - App Store Connect API key: the team integration named "Codemagic" (the one Reefturn uses).
+#   - On developer.apple.com, make the App ID com.chrisburbank.emberready and an App Store
+#     profile for it, then fetch that profile in codemagic.yaml settings > Code signing identities.
+
+workflows:
+  ember-ready-ios-check:
+    name: Ember Ready iPhone check (no signing needed)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Install packages
+        script: npm ci
+      - name: Run the tests
+        script: npm test
+      - name: Copy the app into the iOS project
+        script: npx cap sync ios
+      - name: Compile the iPhone app without signing
+        script: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/check \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            -quiet build
+          echo "The iPhone app compiled."
+
+  ember-ready-ios:
+    name: Ember Ready iOS
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.chrisburbank.emberready
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Install packages
+        script: npm ci
+      - name: Run the tests
+        script: npm test
+      - name: Copy the app into the iOS project
+        script: npx cap sync ios
+      - name: Apply code signing
+        script: xcode-project use-profiles --project "ios/App/App.xcodeproj"
+      - name: Give this upload a new build number
+        script: |
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/g" ios/App/App.xcodeproj/project.pbxproj
+          grep -m1 "CURRENT_PROJECT_VERSION" ios/App/App.xcodeproj/project.pbxproj
+      - name: Build the app
+        script: xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
