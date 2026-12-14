@@ -64,6 +64,9 @@ sheet. Use where I'm standing asks for location once and only works for a point 
 data, has no ads and no purchases.
 
 ## Screenshots
-`store/screenshots/iphone-6.9in/` (1290 × 2796, iPhone only; the app doesn't support iPad). They show the real app
+`store/screenshots/iphone-6.3in/` (1206 × 2622, the size App Store Connect requires) and `store/screenshots/iphone-6.9in/`
+(1290 × 2796, optional). iPhone only; the app doesn't support iPad. In App Store Connect they're on the version page under
+App Previews and Screenshots (switch the "Header and Search Results" heading to it), and in the Asset Library. They show the real app
 with sample answers for a home in Paradise, CA. To make them again: serve a folder holding `scripts/store-shots/frame.html`
-next to a link to `www/` named `app`, on port 8123, then run `python3 scripts/store-shots/shoot.py store/screenshots/iphone-6.9in`.
+next to a link to `www/` named `app`, on port 8123, then run `python3 scripts/store-shots/shoot.py store/screenshots/iphone-6.9in`. The 6.3-inch set is the same pictures
+scaled to 1206 wide.
