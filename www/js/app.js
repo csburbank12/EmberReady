@@ -1,5 +1,6 @@
 import { geocode, lookupZone, inCaliforniaBox } from "./zones.js";
-import { ITEMS, DEADLINES, DEADLINE_ORDER, RULES_VERSION } from "./rules.js";
+import { ITEMS, UPGRADES, DEADLINES, DEADLINE_ORDER, RULES_VERSION } from "./rules.js";
+import { buildRecord, fileName } from "./pdf.js";
 import * as store from "./store.js";
 
 const state = store.load();
@@ -8,6 +9,13 @@ const sheet = document.getElementById("sheet");
 const camera = document.getElementById("camera");
 let tab = "home";
 let check = { busy: false, error: null };
+let pdfState = { busy: false, error: null };
+
+const findItem = (id) => ITEMS.find((i) => i.id === id) ?? UPGRADES.find((u) => u.id === id);
+const chipFor = (item) =>
+  item.deadline
+    ? `<span class="chip chip-${item.deadline}">${DEADLINES[item.deadline].label}</span>`
+    : `<span class="chip chip-upgrade">${item.community ? "Community" : "Discount"}</span>`;
 
 // --- helpers ---------------------------------------------------------------
 
@@ -207,18 +215,22 @@ let openId = null;
 
 async function openItem(id) {
   openId = id;
-  const item = ITEMS.find((i) => i.id === id);
+  const item = findItem(id);
   const s = store.itemState(state, id);
   sheet.innerHTML = `
     <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
       <div class="sheet-top">
-        <span class="chip chip-${item.deadline}">${DEADLINES[item.deadline].label}</span>
+        ${chipFor(item)}
         <button class="btn link" data-close>Done</button>
       </div>
       <h2 id="sheet-title">${esc(item.title)}</h2>
       <p class="what">${esc(item.what)}</p>
       ${item.tip ? `<p class="tip">${esc(item.tip)}</p>` : ""}
-      <p class="fine">${esc(DEADLINES[item.deadline].long)}. Rule ${esc(item.cite)}.</p>
+      <p class="fine">${
+        item.deadline
+          ? `${esc(DEADLINES[item.deadline].long)}. Rule ${esc(item.cite)}.`
+          : "On the state's Safer from Wildfires discount list. Your insurer may ask for proof."
+      }</p>
 
       <div class="seg" role="radiogroup" aria-label="Status">
         ${["todo", "done", "na"]
@@ -247,7 +259,7 @@ async function openItem(id) {
   for (const p of s.photos) {
     const rec = await store.getPhoto(p.id);
     const fig = sheet.querySelector(`[data-photo="${p.id}"] .ph`);
-    if (rec && fig) {
+    if (rec?.blob && fig) {
       const img = document.createElement("img");
       img.src = URL.createObjectURL(rec.blob);
       img.alt = `Photo from ${fmtDate(p.takenAt)}`;
@@ -285,6 +297,117 @@ async function removePhoto(photoId) {
   openItem(openId);
 }
 
+// --- Insurance -----------------------------------------------------------------
+
+function upgradeRow(u) {
+  const s = store.itemState(state, u.id);
+  return `
+    <li>
+      <button class="row status-${s.status}" data-item="${u.id}">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="row-text">
+          <span class="row-title">${esc(u.title)}</span>
+          <span class="row-sub">${STATUS_LABEL[s.status]}${s.photos.length ? ` · ${s.photos.length} photo${s.photos.length > 1 ? "s" : ""}` : ""}</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </li>`;
+}
+
+function renderInsurance() {
+  const home = UPGRADES.filter((u) => !u.community);
+  const done = home.filter((u) => store.itemState(state, u.id).status === "done").length;
+  screen.innerHTML = `
+    <header class="hero compact">
+      <p class="eyebrow">${done} of ${home.length} upgrades done</p>
+      <h1>Proof for your insurer</h1>
+      <p class="lede">California insurers must count each of these toward a discount. Mark what's done, add photos or receipts, then make one PDF to send at renewal.</p>
+    </header>
+    <section class="group">
+      <h2 class="group-title"><span class="chip chip-upgrade">Discount</span> Home upgrades</h2>
+      <ul class="list">${home.map(upgradeRow).join("")}</ul>
+    </section>
+    <section class="group">
+      <h2 class="group-title"><span class="chip chip-upgrade">Community</span> Neighborhood programs</h2>
+      <ul class="list">${UPGRADES.filter((u) => u.community).map(upgradeRow).join("")}</ul>
+    </section>
+    <section class="card">
+      <label for="owner" class="label">Your name on the PDF (optional)</label>
+      <input id="owner" class="input" autocomplete="name" value="${esc(state.owner)}" placeholder="Name" />
+      ${pdfState.error ? `<p class="error" role="alert">${esc(pdfState.error)}</p>` : ""}
+      <button class="btn primary wide" id="make-pdf" ${pdfState.busy ? "disabled" : ""}>
+        ${pdfState.busy ? "Making the PDF…" : "Make the insurer PDF"}
+      </button>
+      <p class="fine">The PDF includes your address, fire zone, every item above, your Zone 0 checklist and all your photos. It's your own record, not an official inspection.</p>
+    </section>`;
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+
+function imageSize(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const i = new Image();
+    i.onload = () => resolve({ width: i.naturalWidth, height: i.naturalHeight });
+    i.onerror = reject;
+    i.src = dataUrl;
+  });
+}
+
+async function collectPhotos() {
+  const out = [];
+  for (const item of [...UPGRADES, ...ITEMS]) {
+    for (const p of store.itemState(state, item.id).photos) {
+      const rec = await store.getPhoto(p.id);
+      if (!rec?.blob) continue;
+      const dataUrl = await blobToDataUrl(rec.blob);
+      out.push({ id: p.id, itemTitle: item.title, takenAt: p.takenAt, dataUrl, ...(await imageSize(dataUrl)) });
+    }
+  }
+  return out;
+}
+
+const CPC = window.Capacitor;
+const NATIVE = !!(CPC && typeof CPC.isNativePlatform === "function" && CPC.isNativePlatform());
+
+async function makePdf() {
+  pdfState = { busy: true, error: null };
+  render();
+  try {
+    const now = new Date();
+    const doc = buildRecord({
+      jsPDF: window.jspdf.jsPDF,
+      home: state.home,
+      stateOf: (id) => store.itemState(state, id),
+      owner: (state.owner || "").trim(),
+      photos: await collectPhotos(),
+      now,
+    });
+    const name = fileName(state.home, now);
+    if (NATIVE) {
+      const data = doc.output("datauristring").split(",")[1];
+      const { uri } = await CPC.nativePromise("Filesystem", "writeFile", { path: name, data, directory: "CACHE" });
+      await CPC.nativePromise("Share", "share", { title: "Wildfire mitigation record", files: [uri] }).catch((err) => {
+        // Closing the share sheet without picking anything isn't an error.
+        if (!/cancel/i.test(err?.message || "")) throw err;
+      });
+    } else {
+      doc.save(name);
+    }
+    pdfState = { busy: false, error: null };
+  } catch (err) {
+    console.error(err);
+    pdfState = { busy: false, error: "The PDF couldn't be made. Try again." };
+  }
+  render();
+}
+
 // --- About -------------------------------------------------------------------
 
 function renderAbout() {
@@ -317,6 +440,7 @@ function render() {
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("is-on", b.dataset.tab === tab));
   if (tab === "home") renderHome();
   else if (tab === "checklist") renderChecklist();
+  else if (tab === "insurance") renderInsurance();
   else renderAbout();
 }
 
@@ -344,6 +468,7 @@ document.addEventListener("click", (e) => {
   }
   if (t.hasAttribute("data-add-photo")) return camera.click();
   if (t.id === "use-location") return runCheck(currentPoint);
+  if (t.id === "make-pdf") return makePdf();
   if (t.id === "recheck") {
     state.home = null;
     store.save(state);
@@ -354,6 +479,7 @@ document.addEventListener("click", (e) => {
       for (const s of Object.values(state.items)) for (const p of s.photos) store.deletePhoto(p.id);
       state.home = null;
       state.items = {};
+      state.owner = "";
       store.save(state);
       go("home");
     }
@@ -364,6 +490,13 @@ sheet.addEventListener("click", (e) => {
   if (e.target === sheet) return closeItem();
   const fig = e.target.closest("figure[data-photo]");
   if (fig) removePhoto(fig.dataset.photo);
+});
+
+document.addEventListener("input", (e) => {
+  if (e.target.id === "owner") {
+    state.owner = e.target.value;
+    store.save(state);
+  }
 });
 
 sheet.addEventListener("input", (e) => {

@@ -6,7 +6,7 @@ deadline, a status, notes and dated photo proof.
 
 Working name. Bundle ID `com.chrisburbank.emberready`.
 
-## What's in version 0.1
+## What's in version 0.2
 - **Address check:** type an address or use the phone's location. The U.S. Census Bureau's free
   address lookup finds the point; CAL FIRE's own fire-zone map layers (the ones its Fire Hazard
   Severity Zone Viewer uses) give the zone. Covered: any State Responsibility Area home, or a
@@ -14,10 +14,15 @@ Working name. Bundle ID `com.chrisburbank.emberready`.
 - **Zone 0 checklist:** 16 items from the rule text the Board of Forestry approved in August 2026,
   grouped by deadline (now, 3 years, 3 to 5 years set locally). Each item: To do / Done /
   Doesn't apply, photos with dates, notes.
+- **Insurance tab:** the 9 home upgrades and 2 community programs on the state's Safer from
+  Wildfires discount list, each tracked like a checklist item with photos and notes.
+- **Insurer PDF:** one tap makes a dated record (cover summary, every upgrade and Zone 0 item with
+  its status, date marked done, notes, then the photos two to a page) and opens the share sheet
+  so the owner can email or save it. Built on the phone with jsPDF (MIT).
 - Everything stays on the phone (localStorage and IndexedDB). No account, no server.
 
 ## Next
-Insurer packet PDF (the state's 9 discount actions), reminders, Firewise group hours log,
+Reminders, Firewise group hours log,
 paywall ($29.99 a year), city rules that differ (Berkeley first).
 
 ## Build
@@ -34,3 +39,4 @@ Node 24 or newer.
 - Fire hazard zones: CAL FIRE, FHSZ in SRA (FHSZSRA_23_3) and LRA 2025 (FHSALRA25_v1_All).
   CAL FIRE allows redistribution with credit to CAL FIRE.
 - Address lookup: U.S. Census Bureau Geocoder.
+- Discount list: California Department of Insurance, Safer from Wildfires.

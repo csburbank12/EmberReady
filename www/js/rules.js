@@ -151,3 +151,78 @@ export const ITEMS = [
 ];
 
 export const DEADLINE_ORDER = ["now", "three", "local"];
+
+// The state's "Safer from Wildfires" list (California Department of Insurance). Insurers
+// must count each action toward a discount; the department doesn't set the amounts.
+// "You may need to provide proof that the mitigation action was completed."
+export const UPGRADES = [
+  {
+    id: "class-a-roof",
+    title: "Class A fire-rated roof",
+    what: "The roof covering is rated Class A for fire.",
+    tip: "Roofers and roofing receipts usually name the rating. A photo of the receipt helps.",
+  },
+  {
+    id: "ember-zone",
+    title: "5-foot ember-resistant zone",
+    what: "The 5 feet around the house are clear of plants and anything that burns.",
+    tip: "Your Zone 0 checklist covers this. Mark it done once that list is finished.",
+    zone0: true,
+  },
+  {
+    id: "wall-base",
+    title: "Noncombustible bottom 6 inches of walls",
+    what: "The bottom 6 inches of every exterior wall is noncombustible, like stucco, masonry or metal flashing.",
+    tip: "",
+  },
+  {
+    id: "vents",
+    title: "Ember- and fire-resistant vents",
+    what: "Attic, foundation and eave vents are ember- and fire-resistant.",
+    tip: "Photograph the label or packaging that names the vent's rating.",
+  },
+  {
+    id: "windows",
+    title: "Double-pane windows or shutters",
+    what: "Windows are double-pane, or have shutters added.",
+    tip: "",
+  },
+  {
+    id: "eaves",
+    title: "Enclosed eaves",
+    what: "The underside of the eaves is boxed in, so embers can't collect there.",
+    tip: "",
+  },
+  {
+    id: "under-deck",
+    title: "Clear under decks",
+    what: "Plants and debris are cleared from under decks.",
+    tip: "Matches the Zone 0 item for under decks and stairs.",
+  },
+  {
+    id: "sheds-30",
+    title: "Sheds 30 feet away",
+    what: "Sheds and outbuildings are at least 30 feet from the house.",
+    tip: "",
+  },
+  {
+    id: "defensible-space",
+    title: "Trees and brush trimmed to the law",
+    what: "Trees are trimmed and brush removed as state and local defensible space laws require.",
+    tip: "A passed defensible space inspection is good proof.",
+  },
+  {
+    id: "firewise",
+    community: true,
+    title: "Firewise USA neighborhood",
+    what: "Your neighborhood is a recognized Firewise USA site.",
+    tip: "Your insurer checks Firewise status itself, but naming your site helps.",
+  },
+  {
+    id: "frrc",
+    community: true,
+    title: "Fire Risk Reduction Community",
+    what: "Your city, county or district is certified as a Fire Risk Reduction Community.",
+    tip: "",
+  },
+];
