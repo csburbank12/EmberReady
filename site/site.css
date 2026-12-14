@@ -1,0 +1,23 @@
+/* Ember Ready website: the app's warm paper page under a dark ember band */
+:root { color-scheme: light; --bg: #fbf7f2; --ink: #1f1a17; --muted: #6f655e; --line: #ece4da; --ember: #e2552b; --ember-dark: #b83c17; --band: #231a15; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; }
+.band { background: radial-gradient(120% 140% at 50% 130%, rgba(226, 85, 43, 0.5), rgba(226, 85, 43, 0) 70%), var(--band); color: #fbf7f2; padding: 40px max(5vw, 20px) 40px; }
+.band .in { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
+.band img { width: 72px; height: 72px; border-radius: 17px; display: block; }
+.band h1 { margin: 0; font-size: clamp(30px, 6vw, 40px); line-height: 1.1; letter-spacing: -0.02em; }
+.band p { margin: 6px 0 0; color: rgba(251, 247, 242, 0.78); font-size: 16px; }
+main { max-width: 680px; margin: 0 auto; padding: 16px max(5vw, 20px) 56px; }
+h2 { margin: 36px 0 8px; font-size: 23px; line-height: 1.25; letter-spacing: -0.01em; }
+h3 { margin: 22px 0 4px; font-size: 17px; }
+p, li { max-width: 66ch; }
+p { margin: 8px 0; }
+ul { padding-left: 1.2em; margin: 6px 0; }
+li { margin: 4px 0; }
+a { color: var(--ember-dark); text-underline-offset: 3px; }
+a:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
+.contact { margin-top: 14px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.contact b { display: block; font-size: 15px; color: var(--muted); font-weight: 600; }
+.contact a { font-size: 20px; font-weight: 700; word-break: break-word; }
+.fine { color: var(--muted); font-size: 15px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0 0; }

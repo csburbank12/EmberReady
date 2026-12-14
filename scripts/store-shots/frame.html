@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=430">
+<style>
+  html, body { margin: 0; width: 430px; height: 932px; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(120% 55% at 50% 108%, rgba(226, 85, 43, 0.55), rgba(226, 85, 43, 0) 70%),
+      radial-gradient(70% 30% at 85% 0%, rgba(255, 140, 80, 0.14), rgba(255, 140, 80, 0) 70%),
+      #231a15;
+    font-family: "Inter Display", Inter, sans-serif;
+    color: #fbf7f2;
+    position: relative;
+  }
+  .cap { position: absolute; left: 26px; right: 26px; top: 50px; text-align: center; }
+  .cap h1 { margin: 0; font-weight: 800; font-size: 31px; line-height: 1.12; letter-spacing: -0.02em; }
+  .cap h1 em { font-style: normal; color: #ff8a5c; }
+  .cap p { margin: 12px auto 0; max-width: 340px; font-family: Inter, sans-serif; font-weight: 500; font-size: 15.5px; line-height: 1.38; color: rgba(251, 247, 242, 0.74); }
+  .phone {
+    position: absolute; left: 50%; top: 212px; width: 340px; height: 700px;
+    transform: translateX(-50%);
+    background: #0f0c0a; border-radius: 52px; padding: 10px;
+    box-shadow: 0 0 0 1.5px #4a3a30, 0 30px 60px rgba(0, 0, 0, 0.45);
+  }
+  .screen { position: relative; width: 320px; height: 680px; border-radius: 42px; overflow: hidden; background: #fbf7f2; }
+  .screen iframe { position: absolute; left: 0; top: 0; border: 0; width: 375px; height: 797px; transform: scale(0.853334); transform-origin: 0 0; }
+  .island { position: absolute; top: 9px; left: 50%; width: 92px; height: 27px; transform: translateX(-50%); background: #000; border-radius: 20px; z-index: 3; }
+</style>
+</head>
+<body>
+  <div class="cap"><h1 id="h"></h1><p id="s"></p></div>
+  <div class="phone"><div class="screen"><div class="island"></div></div></div>
+<script>
+const HOME = {
+  label: "123 OAK ST, PARADISE, CA, 95969",
+  lat: 39.7596, lon: -121.6219,
+  zone: {
+    covered: true, area: "LRA", level: "Very High",
+    headline: "Zone 0 rules apply to this home",
+    detail: "This address is in a Very High fire hazard zone on CAL FIRE's 2025 local map. Your city or county fire department enforces the rules and sets some of the deadlines.",
+  },
+  checkedAt: "2026-12-14T17:00:00.000Z",
+};
+const S = (status, extra = {}) => ({ status, note: "", photos: [], updatedAt: "2026-12-12T18:00:00.000Z", ...extra });
+const ph = (n, day) => Array.from({ length: n }, (_, i) => ({ id: `demo-${day}-${i}`, takenAt: `2026-12-${day}T18:0${i}:00.000Z` }));
+const ITEMS = {
+  "roof-gutters": S("done", { photos: ph(2, "06"), note: "Cleared both gutters and the roof valleys. Pine needles bagged for green-waste pickup." }),
+  "dead-branches": S("done", { photos: ph(1, "06") }),
+  "chimney": S("done", { photos: ph(1, "07") }),
+  "under-eaves-branches": S("todo"),
+  "no-new-trees": S("done"),
+  "combustibles": S("done", { photos: ph(3, "08") }),
+  "under-decks": S("todo"),
+  "firewood": S("done", { photos: ph(1, "08") }),
+  "ladder-fuels": S("todo"),
+  "roof-clearance": S("na"),
+  "wall-strip": S("todo"),
+  "openings": S("done", { photos: ph(2, "09") }),
+  "deck-buffer": S("na"),
+  "allowed-plants": S("todo"),
+  "fences": S("todo"),
+  "sheds": S("na"),
+  "class-a-roof": S("done", { photos: ph(1, "10") }),
+  "ember-zone": S("todo"),
+  "wall-base": S("todo"),
+  "vents": S("done", { photos: ph(2, "10") }),
+  "windows": S("done", { photos: ph(1, "11") }),
+  "eaves": S("todo"),
+  "under-deck": S("todo"),
+  "sheds-30": S("na"),
+  "defensible-space": S("done", { photos: ph(2, "11") }),
+  "firewise": S("todo"),
+  "frrc": S("todo"),
+};
+
+const SHOTS = {
+  check: {
+    h: "Do the new <em>Zone 0</em> rules cover your home?",
+    s: "Check any California address against CAL FIRE's fire hazard maps.",
+    state: { home: null, items: {} },
+    act: (w, d) => { d.getElementById("addr").value = "123 Oak St, Paradise, CA 95969"; },
+  },
+  home: {
+    h: "See your zone and <em>every deadline</em>",
+    s: "Know which items are due now, in 3 years and in 3 to 5 years.",
+    state: { home: HOME, items: ITEMS },
+  },
+  checklist: {
+    h: "Walk the <em>5 feet</em> around your house",
+    s: "16 items from the Zone 0 rules, sorted by deadline.",
+    state: { home: HOME, items: ITEMS },
+    act: (w, d) => d.querySelector('[data-tab="checklist"]').click(),
+  },
+  item: {
+    h: "Mark each item. <em>Keep the proof.</em>",
+    s: "Add notes and dated photos as you finish the work.",
+    state: { home: HOME, items: { ...ITEMS, "roof-gutters": S("done", { note: ITEMS["roof-gutters"].note }) } },
+    act: async (w, d) => {
+      d.querySelector('[data-tab="checklist"]').click();
+      await new Promise((r) => setTimeout(r, 150));
+      d.querySelector('[data-item="roof-gutters"]').click();
+    },
+  },
+  insurance: {
+    h: "Track the upgrades <em>insurers must count</em>",
+    s: "Then make one PDF to send your insurer at renewal.",
+    state: { home: HOME, items: ITEMS },
+    act: (w, d) => d.querySelector('[data-tab="insurance"]').click(),
+  },
+  about: {
+    h: "No account. <em>Your checklist stays on your phone.</em>",
+    s: "Answers and photos are kept on the phone. Only the address lookup goes out.",
+    state: { home: HOME, items: ITEMS },
+    act: (w, d) => d.querySelector('[data-tab="about"]').click(),
+  },
+};
+
+const name = new URLSearchParams(location.search).get("shot");
+const shot = SHOTS[name];
+document.getElementById("h").innerHTML = shot.h;
+document.getElementById("s").textContent = shot.s;
+localStorage.setItem("emberready.v1", JSON.stringify(shot.state));
+
+const APP_CSS = `
+  :root { font-family: Inter, sans-serif !important; }
+  main { padding-top: 64px !important; }
+  .tabs { padding-bottom: 26px !important; }
+  .sheet-card { max-height: calc(100% - 64px) !important; padding-bottom: 40px !important; }
+  #sb { position: fixed; top: 0; left: 0; right: 0; height: 50px; z-index: 20; display: flex; align-items: center;
+        justify-content: space-between; padding: 6px 30px 0 34px; font: 600 17px Inter, sans-serif; color: #1f1a17; pointer-events: none; }
+  #sb.dim { color: #1f1a17; }
+  #sb svg { display: block; }
+  #hi { position: fixed; bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: #1f1a17; z-index: 30; }
+`;
+const SB = `<span>9:41</span><span style="display:flex;gap:6px;align-items:center">
+  <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#1f1a17"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#1f1a17"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#1f1a17"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#1f1a17"/></svg>
+  <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0z M8 2.2c2.4 0 4.6.9 6.3 2.5l-1.4 1.5A7 7 0 0 0 8 4.2 7 7 0 0 0 3.1 6.2L1.7 4.7A9 9 0 0 1 8 2.2z M8 5.8c1.4 0 2.7.5 3.7 1.4l-1.4 1.5a3.4 3.4 0 0 0-4.6 0L4.3 7.2A5.6 5.6 0 0 1 8 5.8z" fill="#1f1a17"/></svg>
+  <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#1f1a17" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#1f1a17"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill="#1f1a17" opacity=".45"/></svg>
+</span>`;
+
+const f = document.createElement("iframe");
+f.src = "app/index.html";
+f.onload = async () => {
+  const w = f.contentWindow, d = f.contentDocument;
+  const st = d.createElement("style"); st.textContent = APP_CSS; d.head.appendChild(st);
+  const sb = d.createElement("div"); sb.id = "sb"; sb.innerHTML = SB; d.body.appendChild(sb);
+  const hi = d.createElement("div"); hi.id = "hi"; d.body.appendChild(hi);
+  await new Promise((r) => setTimeout(r, 300));
+  if (shot.act) await shot.act(w, d);
+  await d.fonts.ready;
+  await new Promise((r) => setTimeout(r, 700));
+  window.READY = true;
+};
+document.querySelector(".screen").appendChild(f);
+</script>
+</body>
+</html>
